@@ -2034,8 +2034,7 @@ class Helper:
         '(': 'TUPLES FUNCTIONS CALLS',
         ')': 'TUPLES FUNCTIONS CALLS',
         '[': 'LISTS SUBSCRIPTS SLICINGS',
-        ']': 'LISTS SUBSCRIPTS SLICINGS',
-
+        ']': 'LISTS SUBSCRIPTS SLICINGS'
     }
     for topic, symbols_ in _symbols_inverse.items():
         for symbol in symbols_:

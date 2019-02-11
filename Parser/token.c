@@ -61,7 +61,6 @@ const char * const _PyParser_TokenNames[] = {
     "ELLIPSIS",
     "COLONEQUAL",
     "EXCLAMATION",
-    "COALESCE",
     "OP",
     "TYPE_IGNORE",
     "TYPE_COMMENT",
@@ -114,7 +113,7 @@ _PyToken_OneChar(int c1)
 }
 
 int
-_PyToken_TwoChars(int c1, int c2, int BARRY_AS_BDFL)
+_PyToken_TwoChars(int c1, int c2)
 {
     switch (c1) {
     case '!':

@@ -126,6 +126,8 @@ token_c_template += """\
 #include "Python.h"
 #include "pycore_token.h"
 
+#define DEFAULT_TOKEN OP
+
 /* Token names */
 
 const char * const _PyParser_TokenNames[] = {
@@ -138,21 +140,21 @@ int
 _PyToken_OneChar(int c1)
 {
 %s\
-    return OP;
+    return DEFAULT_TOKEN;
 }
 
 int
-_PyToken_TwoChars(int c1, int c2, int BARRY_AS_BDFL)
+_PyToken_TwoChars(int c1, int c2, int BARRY_AS_BDFL, int isLastTokenVariable)
 {
 %s\
-    return OP;
+    return DEFAULT_TOKEN;
 }
 
 int
 _PyToken_ThreeChars(int c1, int c2, int c3)
 {
 %s\
-    return OP;
+    return DEFAULT_TOKEN;
 }
 """
 
@@ -170,6 +172,8 @@ def generate_chars_to_token(mapping, n=1):
             write(generate_chars_to_token(value, n + 1))
             write(indent)
             write('    break;\n')
+        elif value in ['PLUSPLUS', 'MINUSMINUS']:
+            write("case '%s': return isLastTokenVariable? %s : DEFAULT_TOKEN;\n" % (c, value))
         else:
             if c == '>' and value == 'NOTEQUAL':
                 write("case '%s': return BARRY_AS_BDFL ? %s : OP;\n" % (c, value))
