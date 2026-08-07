@@ -104,3 +104,7 @@
      - ``"!"``
    * - .. data:: COALESCE
      - ``"??"``
+   * - .. data:: PLUSPLUS
+     - ``"++"``
+   * - .. data:: MINUSMINUS
+     - ``"--"``
