@@ -177,9 +177,9 @@ augassign[AugOperator*]:
     | '**=' { _PyPegen_augoperator(p, Pow) }
     | '//=' { _PyPegen_augoperator(p, FloorDiv) }
 
-increment_or_decrement[AugOperator*]:
-    | '++' { _PyPegen_augoperator(p, Add) }
-    | '--' { _PyPegen_augoperator(p, Sub) }
+increment_or_decrement[IncDecOperator*]:
+    | '++' { _PyPegen_incdecoperator(p, Inc) }
+    | '--' { _PyPegen_incdecoperator(p, Dec) }
 
 return_stmt[stmt_ty]:
     | 'return' a=[star_expressions] { _PyAST_Return(a, EXTRA) }
