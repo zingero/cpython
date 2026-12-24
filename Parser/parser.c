@@ -677,7 +677,7 @@ static asdl_stmt_seq* statement_newline_rule(Parser *p);
 static asdl_stmt_seq* simple_stmts_rule(Parser *p);
 static stmt_ty compound_stmt_rule(Parser *p);
 static stmt_ty assignment_rule(Parser *p);
-static AugOperator* increment_or_decrement_rule(Parser *p);
+static IncDecOperator* increment_or_decrement_rule(Parser *p);
 static stmt_ty return_stmt_rule(Parser *p);
 static stmt_ty raise_stmt_rule(Parser *p);
 static stmt_ty global_stmt_rule(Parser *p);
@@ -2226,7 +2226,7 @@ assignment_rule(Parser *p)
         }
         D(fprintf(stderr, "%*c> assignment[%d-%d]: %s\n", p->level, ' ', _mark, p->mark, "single_target increment_or_decrement"));
         expr_ty a;
-        AugOperator* b;
+        IncDecOperator* b;
         if (
             (a = single_target_rule(p))  // single_target
             &&
@@ -2682,7 +2682,7 @@ augassign_rule(Parser *p)
 }
 
 // increment_or_decrement: '++' | '--'
-static AugOperator*
+static IncDecOperator*
 increment_or_decrement_rule(Parser *p)
 {
     if (p->level++ == MAXSTACK || _PyPegen_stack_exhausted(p)) {
@@ -2692,7 +2692,7 @@ increment_or_decrement_rule(Parser *p)
         p->level--;
         return NULL;
     }
-    AugOperator* _res = NULL;
+    IncDecOperator* _res = NULL;
     int _mark = p->mark;
     { // '++'
         if (p->error_indicator) {
@@ -2706,7 +2706,7 @@ increment_or_decrement_rule(Parser *p)
         )
         {
             D(fprintf(stderr, "%*c+ increment_or_decrement[%d-%d]: %s succeeded!\n", p->level, ' ', _mark, p->mark, "'++'"));
-            _res = _PyPegen_augoperator ( p , Add );
+            _res = _PyPegen_incdecoperator ( p , Inc );
             if ((_res == NULL || p->error_indicator) && PyErr_Occurred()) {
                 p->error_indicator = 1;
                 p->level--;
@@ -2730,7 +2730,7 @@ increment_or_decrement_rule(Parser *p)
         )
         {
             D(fprintf(stderr, "%*c+ increment_or_decrement[%d-%d]: %s succeeded!\n", p->level, ' ', _mark, p->mark, "'--'"));
-            _res = _PyPegen_augoperator ( p , Sub );
+            _res = _PyPegen_incdecoperator ( p , Dec );
             if ((_res == NULL || p->error_indicator) && PyErr_Occurred()) {
                 p->error_indicator = 1;
                 p->level--;

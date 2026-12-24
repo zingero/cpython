@@ -13,9 +13,6 @@
    tokenizing. */
 static const char* type_comment_prefix = "# type: ";
 
-/* Used for preventing the tokenizer create ++ or -- token for ++x, 5--x and more. */
-int isLastTokenVariable = 0;
-
 int
 _PyLexer_refill(struct tok_state *tok)
 {
@@ -400,7 +397,7 @@ _PyLexer_get_normal(struct tok_state *tok, ftstring_state *current, struct token
     /* Check for two-character token */
     {
         int c2 = tok_nextc(tok);
-        int current_token = _PyToken_TwoChars(c, c2, tok->barry_as_bdfl, isLastTokenVariable);
+        int current_token = _PyToken_TwoChars(c, c2, tok->barry_as_bdfl, tok->last_token_was_name);
         if (current_token != OP) {
             int c3 = tok_nextc(tok);
             int justLooksLikePlusPlusOrMinusMinus = 1;
@@ -552,6 +549,6 @@ _PyTokenizer_Get(struct tok_state *tok, struct token *token)
     if (tok_failed(tok) && tok->done != E_INCOMPLETE) {
         result = ERRORTOKEN;
     }
-    isLastTokenVariable = result == NAME;
+    tok->last_token_was_name = result == NAME;
     token->type = result;
 }

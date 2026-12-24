@@ -748,6 +748,17 @@ _PyPegen_augoperator(Parser *p, operator_ty kind)
     return a;
 }
 
+IncDecOperator *
+_PyPegen_incdecoperator(Parser *p, inc_dec_operator_ty kind)
+{
+    IncDecOperator *a = _PyArena_Malloc(p->arena, sizeof(IncDecOperator));
+    if (!a) {
+        return NULL;
+    }
+    a->kind = kind;
+    return a;
+}
+
 /* Construct a FunctionDef equivalent to function_def, but with decorators */
 stmt_ty
 _PyPegen_function_def_decorators(Parser *p, asdl_expr_seq *decorators, stmt_ty function_def)

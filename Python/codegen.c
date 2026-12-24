@@ -5806,7 +5806,7 @@ codegen_incdecassign(compiler *c, stmt_ty s)
     PyObject * ONE = PyLong_FromLong(01);
     ADDOP_LOAD_CONST(c, loc, ONE);
 //     VISIT(c, expr, s->v.IncDecAssign.value);
-    ADDOP_INPLACE(c, loc, s->v.IncDecAssign.op);
+    ADDOP_INPLACE(c, loc, s->v.IncDecAssign.op == Inc ? Add : Sub);
 
     loc = LOC(e);
 

@@ -108,6 +108,8 @@ struct tok_state {
     int debug;
 #endif
     int barry_as_bdfl;
+    /* Used for preventing the tokenizer create ++ or -- token for ++x, 5--x and more. */
+    int last_token_was_name;
     unsigned char allow_incomplete_input;
     unsigned char needs_newline;
 };
