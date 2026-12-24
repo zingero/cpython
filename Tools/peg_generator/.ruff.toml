@@ -1,8 +1,10 @@
 extend = "../../.ruff.toml"  # Inherit the project-wide settings
 
+force-exclude = true
+
 extend-exclude = [
     # Generated files:
-    "Tools/peg_generator/pegen/grammar_parser.py",
+    "grammar_parser.py",
 ]
 
 [lint]

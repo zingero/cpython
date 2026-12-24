@@ -14,6 +14,10 @@ extend-exclude = [
     # New grammar constructions may not yet be recognized by Ruff,
     # and tests re-use the same names as only the grammar is being checked.
     "test_grammar.py",
+    # Fork-specific syntax is not recognized by Ruff.
+    "test_decr.py",
+    "test_incr.py",
+    "test_isnt.py",
     # New syntax for Python 3.16, remove with update to "py316"
     "test_compile.py",
     # Intentional bad lazy import syntax
