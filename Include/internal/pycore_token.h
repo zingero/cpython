@@ -69,20 +69,22 @@ extern "C" {
 #define COLONEQUAL      53
 #define EXCLAMATION     54
 #define COALESCE        55
-#define OP              56
-#define TYPE_IGNORE     57
-#define TYPE_COMMENT    58
-#define SOFT_KEYWORD    59
-#define FSTRING_START   60
-#define FSTRING_MIDDLE  61
-#define FSTRING_END     62
-#define TSTRING_START   63
-#define TSTRING_MIDDLE  64
-#define TSTRING_END     65
-#define COMMENT         66
-#define NL              67
-#define ERRORTOKEN      68
-#define N_TOKENS        70
+#define PLUSPLUS        56
+#define MINUSMINUS      57
+#define OP              58
+#define TYPE_IGNORE     59
+#define TYPE_COMMENT    60
+#define SOFT_KEYWORD    61
+#define FSTRING_START   62
+#define FSTRING_MIDDLE  63
+#define FSTRING_END     64
+#define TSTRING_START   65
+#define TSTRING_MIDDLE  66
+#define TSTRING_END     67
+#define COMMENT         68
+#define NL              69
+#define ERRORTOKEN      70
+#define N_TOKENS        72
 #define NT_OFFSET       256
 
 /* Special definitions for cooperation with parser */
@@ -102,7 +104,7 @@ extern "C" {
 // Export these 4 symbols for 'test_peg_generator'
 PyAPI_DATA(const char * const) _PyParser_TokenNames[]; /* Token names */
 PyAPI_FUNC(int) _PyToken_OneChar(int);
-PyAPI_FUNC(int) _PyToken_TwoChars(int, int, int);
+PyAPI_FUNC(int) _PyToken_TwoChars(int, int, int, int);
 PyAPI_FUNC(int) _PyToken_ThreeChars(int, int, int);
 
 #ifdef __cplusplus

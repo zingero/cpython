@@ -9,6 +9,9 @@
 #define MAXLEVEL 200        /* Max parentheses level */
 #define MAXFTSTRINGLEVEL 150
 #define FTSTRING_STACK_INLINE_CAPACITY 1
+#define HORIZONTAL_TAB 9    /* ASCII value for horizontal tab: '\t' */
+#define NEWLINE_IN_ASCII 10 /* ASCII value for newline: '\n' */
+#define WHITESPACE 32       /* ASCII value for whitespace: ' ' */
 
 typedef enum {
     FTSTRING_MODE_MIDDLE,
