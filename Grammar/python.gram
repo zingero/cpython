@@ -814,7 +814,7 @@ compare_op_bitwise_or_pair[CmpopExprPair*]:
     | 'not' 'in' a=bitwise_or { _PyPegen_cmpop_expr_pair(p, NotIn, a) }
     | 'in' a=bitwise_or { _PyPegen_cmpop_expr_pair(p, In, a) }
     | 'is' 'not' a=bitwise_or { _PyPegen_cmpop_expr_pair(p, IsNot, a) }
-    | 'isnt' a=bitwise_or { _PyPegen_cmpop_expr_pair(p, IsNot, a) }
+    | 'isnt' a=bitwise_or { _PyPegen_cmpop_expr_pair(p, Isnt, a) }
     | 'is' a=bitwise_or { _PyPegen_cmpop_expr_pair(p, Is, a) }
 
 # Bitwise operators

@@ -5788,7 +5788,7 @@ codegen_incdecassign(compiler *c, stmt_ty s)
             VISIT(c, expr, e->v.Subscript.slice);
             ADDOP_I(c, loc, COPY, 2);
             ADDOP_I(c, loc, COPY, 2);
-            ADDOP(c, loc, BINARY_OP, BINARY_SUBSCR);
+            ADDOP_I(c, loc, BINARY_OP, NB_SUBSCR);
         }
         break;
     case Name_kind:
@@ -5805,7 +5805,8 @@ codegen_incdecassign(compiler *c, stmt_ty s)
 
     PyObject * ONE = PyLong_FromLong(01);
     ADDOP_LOAD_CONST(c, loc, ONE);
-    ADDOP_INPLACE(c, loc, (operator_ty)(s->v.IncDecAssign.op));
+//     VISIT(c, expr, s->v.IncDecAssign.value);
+    ADDOP_INPLACE(c, loc, s->v.IncDecAssign.op);
 
     loc = LOC(e);
 
@@ -5829,8 +5830,7 @@ codegen_incdecassign(compiler *c, stmt_ty s)
         }
         break;
     case Name_kind:
-        RETURN_IF_ERROR(codegen_nameop(c, loc, e->v.Name.id, Store));
-        break;
+        return codegen_nameop(c, loc, e->v.Name.id, Store);
     default:
         Py_UNREACHABLE();
     }

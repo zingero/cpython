@@ -64,6 +64,8 @@ void _PyAST_Fini(PyInterpreterState *interp)
         offsetof(struct ast_state, Compare_type),
         offsetof(struct ast_state, Constant_type),
         offsetof(struct ast_state, Continue_type),
+        offsetof(struct ast_state, Dec_singleton),
+        offsetof(struct ast_state, Dec_type),
         offsetof(struct ast_state, Del_singleton),
         offsetof(struct ast_state, Del_type),
         offsetof(struct ast_state, Delete_type),
@@ -94,6 +96,9 @@ void _PyAST_Fini(PyInterpreterState *interp)
         offsetof(struct ast_state, Import_type),
         offsetof(struct ast_state, In_singleton),
         offsetof(struct ast_state, In_type),
+        offsetof(struct ast_state, IncDecAssign_type),
+        offsetof(struct ast_state, Inc_singleton),
+        offsetof(struct ast_state, Inc_type),
         offsetof(struct ast_state, Interactive_type),
         offsetof(struct ast_state, Interpolation_type),
         offsetof(struct ast_state, Invert_singleton),
@@ -102,6 +107,8 @@ void _PyAST_Fini(PyInterpreterState *interp)
         offsetof(struct ast_state, IsNot_type),
         offsetof(struct ast_state, Is_singleton),
         offsetof(struct ast_state, Is_type),
+        offsetof(struct ast_state, Isnt_singleton),
+        offsetof(struct ast_state, Isnt_type),
         offsetof(struct ast_state, JoinedStr_type),
         offsetof(struct ast_state, LShift_singleton),
         offsetof(struct ast_state, LShift_type),
@@ -225,6 +232,7 @@ void _PyAST_Fini(PyInterpreterState *interp)
         offsetof(struct ast_state, handlers),
         offsetof(struct ast_state, id),
         offsetof(struct ast_state, ifs),
+        offsetof(struct ast_state, inc_dec_operator_type),
         offsetof(struct ast_state, is_async),
         offsetof(struct ast_state, is_lazy),
         offsetof(struct ast_state, items),
@@ -467,6 +475,10 @@ static const char * const TypeAlias_fields[]={
     "type_params",
     "value",
 };
+static const char * const IncDecAssign_fields[]={
+    "target",
+    "op",
+};
 static const char * const AugAssign_fields[]={
     "target",
     "op",
@@ -685,6 +697,8 @@ static const char * const Slice_fields[]={
 };
 static PyObject* ast2obj_expr_context(struct ast_state *state, expr_context_ty);
 static PyObject* ast2obj_boolop(struct ast_state *state, boolop_ty);
+static PyObject* ast2obj_inc_dec_operator(struct ast_state *state,
+                                          inc_dec_operator_ty);
 static PyObject* ast2obj_operator(struct ast_state *state, operator_ty);
 static PyObject* ast2obj_unaryop(struct ast_state *state, unaryop_ty);
 static PyObject* ast2obj_cmpop(struct ast_state *state, cmpop_ty);
@@ -915,6 +929,10 @@ add_ast_annotations(struct ast_state *state)
          offsetof(struct ast_state, type_param_type), FIELD_SEQUENCE},
         {offsetof(struct ast_state, value),
          offsetof(struct ast_state, expr_type), 0},
+        {offsetof(struct ast_state, target),
+         offsetof(struct ast_state, expr_type), 0},
+        {offsetof(struct ast_state, op),
+         offsetof(struct ast_state, inc_dec_operator_type), 0},
         {offsetof(struct ast_state, target),
          offsetof(struct ast_state, expr_type), 0},
         {offsetof(struct ast_state, op),
@@ -1260,109 +1278,113 @@ add_ast_annotations(struct ast_state *state)
         {offsetof(struct ast_state, Delete_type), 27, 1},
         {offsetof(struct ast_state, Assign_type), 28, 3},
         {offsetof(struct ast_state, TypeAlias_type), 31, 3},
-        {offsetof(struct ast_state, AugAssign_type), 34, 3},
-        {offsetof(struct ast_state, AnnAssign_type), 37, 4},
-        {offsetof(struct ast_state, For_type), 41, 5},
-        {offsetof(struct ast_state, AsyncFor_type), 46, 5},
-        {offsetof(struct ast_state, While_type), 51, 3},
-        {offsetof(struct ast_state, If_type), 54, 3},
-        {offsetof(struct ast_state, With_type), 57, 3},
-        {offsetof(struct ast_state, AsyncWith_type), 60, 3},
-        {offsetof(struct ast_state, Match_type), 63, 2},
-        {offsetof(struct ast_state, Raise_type), 65, 2},
-        {offsetof(struct ast_state, Try_type), 67, 4},
-        {offsetof(struct ast_state, TryStar_type), 71, 4},
-        {offsetof(struct ast_state, Assert_type), 75, 2},
-        {offsetof(struct ast_state, Import_type), 77, 2},
-        {offsetof(struct ast_state, ImportFrom_type), 79, 4},
-        {offsetof(struct ast_state, Global_type), 83, 1},
-        {offsetof(struct ast_state, Nonlocal_type), 84, 1},
-        {offsetof(struct ast_state, Expr_type), 85, 1},
-        {offsetof(struct ast_state, Pass_type), 86, 0},
-        {offsetof(struct ast_state, Break_type), 86, 0},
-        {offsetof(struct ast_state, Continue_type), 86, 0},
-        {offsetof(struct ast_state, BoolOp_type), 86, 2},
-        {offsetof(struct ast_state, NamedExpr_type), 88, 2},
-        {offsetof(struct ast_state, BinOp_type), 90, 3},
-        {offsetof(struct ast_state, UnaryOp_type), 93, 2},
-        {offsetof(struct ast_state, Lambda_type), 95, 2},
-        {offsetof(struct ast_state, IfExp_type), 97, 3},
-        {offsetof(struct ast_state, Dict_type), 100, 2},
-        {offsetof(struct ast_state, Set_type), 102, 1},
-        {offsetof(struct ast_state, ListComp_type), 103, 2},
-        {offsetof(struct ast_state, SetComp_type), 105, 2},
-        {offsetof(struct ast_state, DictComp_type), 107, 3},
-        {offsetof(struct ast_state, GeneratorExp_type), 110, 2},
-        {offsetof(struct ast_state, Await_type), 112, 1},
-        {offsetof(struct ast_state, Yield_type), 113, 1},
-        {offsetof(struct ast_state, YieldFrom_type), 114, 1},
-        {offsetof(struct ast_state, Compare_type), 115, 3},
-        {offsetof(struct ast_state, Call_type), 118, 3},
-        {offsetof(struct ast_state, FormattedValue_type), 121, 3},
-        {offsetof(struct ast_state, Interpolation_type), 124, 4},
-        {offsetof(struct ast_state, JoinedStr_type), 128, 1},
-        {offsetof(struct ast_state, TemplateStr_type), 129, 1},
-        {offsetof(struct ast_state, Constant_type), 130, 2},
-        {offsetof(struct ast_state, Attribute_type), 132, 3},
-        {offsetof(struct ast_state, Subscript_type), 135, 3},
-        {offsetof(struct ast_state, Starred_type), 138, 2},
-        {offsetof(struct ast_state, Name_type), 140, 2},
-        {offsetof(struct ast_state, List_type), 142, 2},
-        {offsetof(struct ast_state, Tuple_type), 144, 2},
-        {offsetof(struct ast_state, Slice_type), 146, 3},
-        {offsetof(struct ast_state, Load_type), 149, 0},
-        {offsetof(struct ast_state, Store_type), 149, 0},
-        {offsetof(struct ast_state, Del_type), 149, 0},
-        {offsetof(struct ast_state, And_type), 149, 0},
-        {offsetof(struct ast_state, Or_type), 149, 0},
-        {offsetof(struct ast_state, Coalesce_type), 149, 0},
-        {offsetof(struct ast_state, Add_type), 149, 0},
-        {offsetof(struct ast_state, Sub_type), 149, 0},
-        {offsetof(struct ast_state, Mult_type), 149, 0},
-        {offsetof(struct ast_state, MatMult_type), 149, 0},
-        {offsetof(struct ast_state, Div_type), 149, 0},
-        {offsetof(struct ast_state, Mod_type), 149, 0},
-        {offsetof(struct ast_state, Pow_type), 149, 0},
-        {offsetof(struct ast_state, LShift_type), 149, 0},
-        {offsetof(struct ast_state, RShift_type), 149, 0},
-        {offsetof(struct ast_state, BitOr_type), 149, 0},
-        {offsetof(struct ast_state, BitXor_type), 149, 0},
-        {offsetof(struct ast_state, BitAnd_type), 149, 0},
-        {offsetof(struct ast_state, FloorDiv_type), 149, 0},
-        {offsetof(struct ast_state, Invert_type), 149, 0},
-        {offsetof(struct ast_state, Not_type), 149, 0},
-        {offsetof(struct ast_state, UAdd_type), 149, 0},
-        {offsetof(struct ast_state, USub_type), 149, 0},
-        {offsetof(struct ast_state, Eq_type), 149, 0},
-        {offsetof(struct ast_state, NotEq_type), 149, 0},
-        {offsetof(struct ast_state, Lt_type), 149, 0},
-        {offsetof(struct ast_state, LtE_type), 149, 0},
-        {offsetof(struct ast_state, Gt_type), 149, 0},
-        {offsetof(struct ast_state, GtE_type), 149, 0},
-        {offsetof(struct ast_state, Is_type), 149, 0},
-        {offsetof(struct ast_state, IsNot_type), 149, 0},
-        {offsetof(struct ast_state, In_type), 149, 0},
-        {offsetof(struct ast_state, NotIn_type), 149, 0},
-        {offsetof(struct ast_state, comprehension_type), 149, 4},
-        {offsetof(struct ast_state, ExceptHandler_type), 153, 3},
-        {offsetof(struct ast_state, arguments_type), 156, 7},
-        {offsetof(struct ast_state, arg_type), 163, 3},
-        {offsetof(struct ast_state, keyword_type), 166, 2},
-        {offsetof(struct ast_state, alias_type), 168, 2},
-        {offsetof(struct ast_state, withitem_type), 170, 2},
-        {offsetof(struct ast_state, match_case_type), 172, 3},
-        {offsetof(struct ast_state, MatchValue_type), 175, 1},
-        {offsetof(struct ast_state, MatchSingleton_type), 176, 1},
-        {offsetof(struct ast_state, MatchSequence_type), 177, 1},
-        {offsetof(struct ast_state, MatchMapping_type), 178, 3},
-        {offsetof(struct ast_state, MatchClass_type), 181, 4},
-        {offsetof(struct ast_state, MatchStar_type), 185, 1},
-        {offsetof(struct ast_state, MatchAs_type), 186, 2},
-        {offsetof(struct ast_state, MatchOr_type), 188, 1},
-        {offsetof(struct ast_state, TypeIgnore_type), 189, 2},
-        {offsetof(struct ast_state, TypeVar_type), 191, 3},
-        {offsetof(struct ast_state, ParamSpec_type), 194, 2},
-        {offsetof(struct ast_state, TypeVarTuple_type), 196, 2},
+        {offsetof(struct ast_state, IncDecAssign_type), 34, 2},
+        {offsetof(struct ast_state, AugAssign_type), 36, 3},
+        {offsetof(struct ast_state, AnnAssign_type), 39, 4},
+        {offsetof(struct ast_state, For_type), 43, 5},
+        {offsetof(struct ast_state, AsyncFor_type), 48, 5},
+        {offsetof(struct ast_state, While_type), 53, 3},
+        {offsetof(struct ast_state, If_type), 56, 3},
+        {offsetof(struct ast_state, With_type), 59, 3},
+        {offsetof(struct ast_state, AsyncWith_type), 62, 3},
+        {offsetof(struct ast_state, Match_type), 65, 2},
+        {offsetof(struct ast_state, Raise_type), 67, 2},
+        {offsetof(struct ast_state, Try_type), 69, 4},
+        {offsetof(struct ast_state, TryStar_type), 73, 4},
+        {offsetof(struct ast_state, Assert_type), 77, 2},
+        {offsetof(struct ast_state, Import_type), 79, 2},
+        {offsetof(struct ast_state, ImportFrom_type), 81, 4},
+        {offsetof(struct ast_state, Global_type), 85, 1},
+        {offsetof(struct ast_state, Nonlocal_type), 86, 1},
+        {offsetof(struct ast_state, Expr_type), 87, 1},
+        {offsetof(struct ast_state, Pass_type), 88, 0},
+        {offsetof(struct ast_state, Break_type), 88, 0},
+        {offsetof(struct ast_state, Continue_type), 88, 0},
+        {offsetof(struct ast_state, BoolOp_type), 88, 2},
+        {offsetof(struct ast_state, NamedExpr_type), 90, 2},
+        {offsetof(struct ast_state, BinOp_type), 92, 3},
+        {offsetof(struct ast_state, UnaryOp_type), 95, 2},
+        {offsetof(struct ast_state, Lambda_type), 97, 2},
+        {offsetof(struct ast_state, IfExp_type), 99, 3},
+        {offsetof(struct ast_state, Dict_type), 102, 2},
+        {offsetof(struct ast_state, Set_type), 104, 1},
+        {offsetof(struct ast_state, ListComp_type), 105, 2},
+        {offsetof(struct ast_state, SetComp_type), 107, 2},
+        {offsetof(struct ast_state, DictComp_type), 109, 3},
+        {offsetof(struct ast_state, GeneratorExp_type), 112, 2},
+        {offsetof(struct ast_state, Await_type), 114, 1},
+        {offsetof(struct ast_state, Yield_type), 115, 1},
+        {offsetof(struct ast_state, YieldFrom_type), 116, 1},
+        {offsetof(struct ast_state, Compare_type), 117, 3},
+        {offsetof(struct ast_state, Call_type), 120, 3},
+        {offsetof(struct ast_state, FormattedValue_type), 123, 3},
+        {offsetof(struct ast_state, Interpolation_type), 126, 4},
+        {offsetof(struct ast_state, JoinedStr_type), 130, 1},
+        {offsetof(struct ast_state, TemplateStr_type), 131, 1},
+        {offsetof(struct ast_state, Constant_type), 132, 2},
+        {offsetof(struct ast_state, Attribute_type), 134, 3},
+        {offsetof(struct ast_state, Subscript_type), 137, 3},
+        {offsetof(struct ast_state, Starred_type), 140, 2},
+        {offsetof(struct ast_state, Name_type), 142, 2},
+        {offsetof(struct ast_state, List_type), 144, 2},
+        {offsetof(struct ast_state, Tuple_type), 146, 2},
+        {offsetof(struct ast_state, Slice_type), 148, 3},
+        {offsetof(struct ast_state, Load_type), 151, 0},
+        {offsetof(struct ast_state, Store_type), 151, 0},
+        {offsetof(struct ast_state, Del_type), 151, 0},
+        {offsetof(struct ast_state, And_type), 151, 0},
+        {offsetof(struct ast_state, Or_type), 151, 0},
+        {offsetof(struct ast_state, Coalesce_type), 151, 0},
+        {offsetof(struct ast_state, Inc_type), 151, 0},
+        {offsetof(struct ast_state, Dec_type), 151, 0},
+        {offsetof(struct ast_state, Add_type), 151, 0},
+        {offsetof(struct ast_state, Sub_type), 151, 0},
+        {offsetof(struct ast_state, Mult_type), 151, 0},
+        {offsetof(struct ast_state, MatMult_type), 151, 0},
+        {offsetof(struct ast_state, Div_type), 151, 0},
+        {offsetof(struct ast_state, Mod_type), 151, 0},
+        {offsetof(struct ast_state, Pow_type), 151, 0},
+        {offsetof(struct ast_state, LShift_type), 151, 0},
+        {offsetof(struct ast_state, RShift_type), 151, 0},
+        {offsetof(struct ast_state, BitOr_type), 151, 0},
+        {offsetof(struct ast_state, BitXor_type), 151, 0},
+        {offsetof(struct ast_state, BitAnd_type), 151, 0},
+        {offsetof(struct ast_state, FloorDiv_type), 151, 0},
+        {offsetof(struct ast_state, Invert_type), 151, 0},
+        {offsetof(struct ast_state, Not_type), 151, 0},
+        {offsetof(struct ast_state, UAdd_type), 151, 0},
+        {offsetof(struct ast_state, USub_type), 151, 0},
+        {offsetof(struct ast_state, Eq_type), 151, 0},
+        {offsetof(struct ast_state, NotEq_type), 151, 0},
+        {offsetof(struct ast_state, Lt_type), 151, 0},
+        {offsetof(struct ast_state, LtE_type), 151, 0},
+        {offsetof(struct ast_state, Gt_type), 151, 0},
+        {offsetof(struct ast_state, GtE_type), 151, 0},
+        {offsetof(struct ast_state, Is_type), 151, 0},
+        {offsetof(struct ast_state, IsNot_type), 151, 0},
+        {offsetof(struct ast_state, In_type), 151, 0},
+        {offsetof(struct ast_state, NotIn_type), 151, 0},
+        {offsetof(struct ast_state, Isnt_type), 151, 0},
+        {offsetof(struct ast_state, comprehension_type), 151, 4},
+        {offsetof(struct ast_state, ExceptHandler_type), 155, 3},
+        {offsetof(struct ast_state, arguments_type), 158, 7},
+        {offsetof(struct ast_state, arg_type), 165, 3},
+        {offsetof(struct ast_state, keyword_type), 168, 2},
+        {offsetof(struct ast_state, alias_type), 170, 2},
+        {offsetof(struct ast_state, withitem_type), 172, 2},
+        {offsetof(struct ast_state, match_case_type), 174, 3},
+        {offsetof(struct ast_state, MatchValue_type), 177, 1},
+        {offsetof(struct ast_state, MatchSingleton_type), 178, 1},
+        {offsetof(struct ast_state, MatchSequence_type), 179, 1},
+        {offsetof(struct ast_state, MatchMapping_type), 180, 3},
+        {offsetof(struct ast_state, MatchClass_type), 183, 4},
+        {offsetof(struct ast_state, MatchStar_type), 187, 1},
+        {offsetof(struct ast_state, MatchAs_type), 188, 2},
+        {offsetof(struct ast_state, MatchOr_type), 190, 1},
+        {offsetof(struct ast_state, TypeIgnore_type), 191, 2},
+        {offsetof(struct ast_state, TypeVar_type), 193, 3},
+        {offsetof(struct ast_state, ParamSpec_type), 196, 2},
+        {offsetof(struct ast_state, TypeVarTuple_type), 198, 2},
     };
     char *base = (char *)state;
     PyObject *annotations = NULL;
@@ -2404,6 +2426,7 @@ init_types(void *arg)
         "     | Delete(expr* targets)\n"
         "     | Assign(expr* targets, expr value, string? type_comment)\n"
         "     | TypeAlias(expr name, type_param* type_params, expr value)\n"
+        "     | IncDecAssign(expr target, inc_dec_operator op)\n"
         "     | AugAssign(expr target, operator op, expr value)\n"
         "     | AnnAssign(expr target, expr annotation, expr? value, int simple)\n"
         "     | For(expr target, expr iter, stmt* body, stmt* orelse, string? type_comment)\n"
@@ -2480,6 +2503,11 @@ init_types(void *arg)
                                       TypeAlias_fields, 3,
         "TypeAlias(expr name, type_param* type_params, expr value)");
     if (!state->TypeAlias_type) return -1;
+    state->IncDecAssign_type = make_type(state, "IncDecAssign",
+                                         state->stmt_type, IncDecAssign_fields,
+                                         2,
+        "IncDecAssign(expr target, inc_dec_operator op)");
+    if (!state->IncDecAssign_type) return -1;
     state->AugAssign_type = make_type(state, "AugAssign", state->stmt_type,
                                       AugAssign_fields, 3,
         "AugAssign(expr target, operator op, expr value)");
@@ -2812,6 +2840,28 @@ init_types(void *arg)
                                                   *)state->Coalesce_type, NULL,
                                                   NULL);
     if (!state->Coalesce_singleton) return -1;
+    state->inc_dec_operator_type = make_type(state, "inc_dec_operator",
+                                             state->AST_type, NULL, 0,
+        "inc_dec_operator = Inc | Dec");
+    if (!state->inc_dec_operator_type) return -1;
+    if (add_attributes(state, state->inc_dec_operator_type, NULL, 0) < 0)
+        return -1;
+    if (PySet_Add(state->abstract_types, state->inc_dec_operator_type) < 0)
+        return -1;
+    state->Inc_type = make_type(state, "Inc", state->inc_dec_operator_type,
+                                NULL, 0,
+        "Inc");
+    if (!state->Inc_type) return -1;
+    state->Inc_singleton = PyType_GenericNew((PyTypeObject *)state->Inc_type,
+                                             NULL, NULL);
+    if (!state->Inc_singleton) return -1;
+    state->Dec_type = make_type(state, "Dec", state->inc_dec_operator_type,
+                                NULL, 0,
+        "Dec");
+    if (!state->Dec_type) return -1;
+    state->Dec_singleton = PyType_GenericNew((PyTypeObject *)state->Dec_type,
+                                             NULL, NULL);
+    if (!state->Dec_singleton) return -1;
     state->operator_type = make_type(state, "operator", state->AST_type, NULL,
                                      0,
         "operator = Add | Sub | Mult | MatMult | Div | Mod | Pow | LShift | RShift | BitOr | BitXor | BitAnd | FloorDiv");
@@ -2940,7 +2990,7 @@ init_types(void *arg)
                                               NULL, NULL);
     if (!state->USub_singleton) return -1;
     state->cmpop_type = make_type(state, "cmpop", state->AST_type, NULL, 0,
-        "cmpop = Eq | NotEq | Lt | LtE | Gt | GtE | Is | IsNot | In | NotIn");
+        "cmpop = Eq | NotEq | Lt | LtE | Gt | GtE | Is | IsNot | In | NotIn | Isnt");
     if (!state->cmpop_type) return -1;
     if (add_attributes(state, state->cmpop_type, NULL, 0) < 0) return -1;
     if (PySet_Add(state->abstract_types, state->cmpop_type) < 0) return -1;
@@ -3004,6 +3054,12 @@ init_types(void *arg)
     state->NotIn_singleton = PyType_GenericNew((PyTypeObject
                                                *)state->NotIn_type, NULL, NULL);
     if (!state->NotIn_singleton) return -1;
+    state->Isnt_type = make_type(state, "Isnt", state->cmpop_type, NULL, 0,
+        "Isnt");
+    if (!state->Isnt_type) return -1;
+    state->Isnt_singleton = PyType_GenericNew((PyTypeObject *)state->Isnt_type,
+                                              NULL, NULL);
+    if (!state->Isnt_singleton) return -1;
     state->comprehension_type = make_type(state, "comprehension",
                                           state->AST_type,
                                           comprehension_fields, 4,
@@ -3219,6 +3275,9 @@ static int obj2ast_expr_context(struct ast_state *state, PyObject* obj,
                                 PyArena* arena);
 static int obj2ast_boolop(struct ast_state *state, PyObject* obj, boolop_ty*
                           out, const char* field, PyArena* arena);
+static int obj2ast_inc_dec_operator(struct ast_state *state, PyObject* obj,
+                                    inc_dec_operator_ty* out, const char*
+                                    field, PyArena* arena);
 static int obj2ast_operator(struct ast_state *state, PyObject* obj,
                             operator_ty* out, const char* field, PyArena*
                             arena);
@@ -3500,6 +3559,35 @@ _PyAST_TypeAlias(expr_ty name, asdl_type_param_seq * type_params, expr_ty
     p->v.TypeAlias.name = name;
     p->v.TypeAlias.type_params = type_params;
     p->v.TypeAlias.value = value;
+    p->lineno = lineno;
+    p->col_offset = col_offset;
+    p->end_lineno = end_lineno;
+    p->end_col_offset = end_col_offset;
+    return p;
+}
+
+stmt_ty
+_PyAST_IncDecAssign(expr_ty target, inc_dec_operator_ty op, int lineno, int
+                    col_offset, int end_lineno, int end_col_offset, PyArena
+                    *arena)
+{
+    stmt_ty p;
+    if (!target) {
+        PyErr_SetString(PyExc_ValueError,
+                        "field 'target' is required for IncDecAssign");
+        return NULL;
+    }
+    if (!op) {
+        PyErr_SetString(PyExc_ValueError,
+                        "field 'op' is required for IncDecAssign");
+        return NULL;
+    }
+    p = (stmt_ty)_PyArena_Malloc(arena, sizeof(*p));
+    if (!p)
+        return NULL;
+    p->kind = IncDecAssign_kind;
+    p->v.IncDecAssign.target = target;
+    p->v.IncDecAssign.op = op;
     p->lineno = lineno;
     p->col_offset = col_offset;
     p->end_lineno = end_lineno;
@@ -5397,6 +5485,21 @@ ast2obj_stmt(struct ast_state *state, void* _o)
             goto failed;
         Py_DECREF(value);
         break;
+    case IncDecAssign_kind:
+        tp = (PyTypeObject *)state->IncDecAssign_type;
+        result = PyType_GenericNew(tp, NULL, NULL);
+        if (!result) goto failed;
+        value = ast2obj_expr(state, o->v.IncDecAssign.target);
+        if (!value) goto failed;
+        if (PyObject_SetAttr(result, state->target, value) == -1)
+            goto failed;
+        Py_DECREF(value);
+        value = ast2obj_inc_dec_operator(state, o->v.IncDecAssign.op);
+        if (!value) goto failed;
+        if (PyObject_SetAttr(result, state->op, value) == -1)
+            goto failed;
+        Py_DECREF(value);
+        break;
     case AugAssign_kind:
         tp = (PyTypeObject *)state->AugAssign_type;
         result = PyType_GenericNew(tp, NULL, NULL);
@@ -6349,6 +6452,17 @@ PyObject* ast2obj_boolop(struct ast_state *state, boolop_ty o)
     }
     Py_UNREACHABLE();
 }
+PyObject* ast2obj_inc_dec_operator(struct ast_state *state, inc_dec_operator_ty
+                                   o)
+{
+    switch(o) {
+        case Inc:
+            return Py_NewRef(state->Inc_singleton);
+        case Dec:
+            return Py_NewRef(state->Dec_singleton);
+    }
+    Py_UNREACHABLE();
+}
 PyObject* ast2obj_operator(struct ast_state *state, operator_ty o)
 {
     switch(o) {
@@ -6418,6 +6532,8 @@ PyObject* ast2obj_cmpop(struct ast_state *state, cmpop_ty o)
             return Py_NewRef(state->In_singleton);
         case NotIn:
             return Py_NewRef(state->NotIn_singleton);
+        case Isnt:
+            return Py_NewRef(state->Isnt_singleton);
     }
     Py_UNREACHABLE();
 }
@@ -8366,6 +8482,54 @@ obj2ast_stmt(struct ast_state *state, PyObject* obj, stmt_ty* out, const char*
         }
         *out = _PyAST_TypeAlias(name, type_params, value, lineno, col_offset,
                                 end_lineno, end_col_offset, arena);
+        if (*out == NULL) goto failed;
+        return 0;
+    }
+    tp = state->IncDecAssign_type;
+    isinstance = PyObject_IsInstance(obj, tp);
+    if (isinstance == -1) {
+        return -1;
+    }
+    if (isinstance) {
+        expr_ty target;
+        inc_dec_operator_ty op;
+
+        if (PyObject_GetOptionalAttr(obj, state->target, &tmp) < 0) {
+            return -1;
+        }
+        if (tmp == NULL) {
+            PyErr_SetString(PyExc_TypeError, "required field \"target\" missing from IncDecAssign");
+            return -1;
+        }
+        else {
+            int res;
+            if (_Py_EnterRecursiveCall(" while traversing 'IncDecAssign' node")) {
+                goto failed;
+            }
+            res = obj2ast_expr(state, tmp, &target, "target", arena);
+            _Py_LeaveRecursiveCall();
+            if (res != 0) goto failed;
+            Py_CLEAR(tmp);
+        }
+        if (PyObject_GetOptionalAttr(obj, state->op, &tmp) < 0) {
+            return -1;
+        }
+        if (tmp == NULL) {
+            PyErr_SetString(PyExc_TypeError, "required field \"op\" missing from IncDecAssign");
+            return -1;
+        }
+        else {
+            int res;
+            if (_Py_EnterRecursiveCall(" while traversing 'IncDecAssign' node")) {
+                goto failed;
+            }
+            res = obj2ast_inc_dec_operator(state, tmp, &op, "op", arena);
+            _Py_LeaveRecursiveCall();
+            if (res != 0) goto failed;
+            Py_CLEAR(tmp);
+        }
+        *out = _PyAST_IncDecAssign(target, op, lineno, col_offset, end_lineno,
+                                   end_col_offset, arena);
         if (*out == NULL) goto failed;
         return 0;
     }
@@ -12086,6 +12250,34 @@ obj2ast_boolop(struct ast_state *state, PyObject* obj, boolop_ty* out, const
 }
 
 int
+obj2ast_inc_dec_operator(struct ast_state *state, PyObject* obj,
+                         inc_dec_operator_ty* out, const char* field, PyArena*
+                         arena)
+{
+    int isinstance;
+
+    isinstance = PyObject_IsInstance(obj, state->Inc_type);
+    if (isinstance == -1) {
+        return -1;
+    }
+    if (isinstance) {
+        *out = Inc;
+        return 0;
+    }
+    isinstance = PyObject_IsInstance(obj, state->Dec_type);
+    if (isinstance == -1) {
+        return -1;
+    }
+    if (isinstance) {
+        *out = Dec;
+        return 0;
+    }
+
+    PyErr_Format(PyExc_TypeError, "expected some sort of inc_dec_operator, but got %R", obj);
+    return -1;
+}
+
+int
 obj2ast_operator(struct ast_state *state, PyObject* obj, operator_ty* out,
                  const char* field, PyArena* arena)
 {
@@ -12327,6 +12519,14 @@ obj2ast_cmpop(struct ast_state *state, PyObject* obj, cmpop_ty* out, const
     }
     if (isinstance) {
         *out = NotIn;
+        return 0;
+    }
+    isinstance = PyObject_IsInstance(obj, state->Isnt_type);
+    if (isinstance == -1) {
+        return -1;
+    }
+    if (isinstance) {
+        *out = Isnt;
         return 0;
     }
 
@@ -14426,6 +14626,10 @@ astmodule_exec(PyObject *m)
     if (PyModule_AddObjectRef(m, "TypeAlias", state->TypeAlias_type) < 0) {
         return -1;
     }
+    if (PyModule_AddObjectRef(m, "IncDecAssign", state->IncDecAssign_type) < 0)
+        {
+        return -1;
+    }
     if (PyModule_AddObjectRef(m, "AugAssign", state->AugAssign_type) < 0) {
         return -1;
     }
@@ -14607,6 +14811,16 @@ astmodule_exec(PyObject *m)
     if (PyModule_AddObjectRef(m, "Coalesce", state->Coalesce_type) < 0) {
         return -1;
     }
+    if (PyModule_AddObjectRef(m, "inc_dec_operator",
+        state->inc_dec_operator_type) < 0) {
+        return -1;
+    }
+    if (PyModule_AddObjectRef(m, "Inc", state->Inc_type) < 0) {
+        return -1;
+    }
+    if (PyModule_AddObjectRef(m, "Dec", state->Dec_type) < 0) {
+        return -1;
+    }
     if (PyModule_AddObjectRef(m, "operator", state->operator_type) < 0) {
         return -1;
     }
@@ -14695,6 +14909,9 @@ astmodule_exec(PyObject *m)
         return -1;
     }
     if (PyModule_AddObjectRef(m, "NotIn", state->NotIn_type) < 0) {
+        return -1;
+    }
+    if (PyModule_AddObjectRef(m, "Isnt", state->Isnt_type) < 0) {
         return -1;
     }
     if (PyModule_AddObjectRef(m, "comprehension", state->comprehension_type) <
