@@ -410,12 +410,16 @@ _PyLexer_get_normal(struct tok_state *tok, ftstring_state *current, struct token
                     next_token = tok_nextc(tok);
                 }
                 /* Ignore situations like '1++1', 'x--1', etc. */
-                if (next_token != NEWLINE_IN_ASCII) {
+                if (next_token != NEWLINE_IN_ASCII && next_token != EOF) {
                     current_token = _PyToken_OneChar(c);
                     justLooksLikePlusPlusOrMinusMinus = 0;
                 }
                 /* 'Insert' the removed whitespaces and horizontal tabs */
-                tok->cur -= spaces_and_tabs_found;
+                if (spaces_and_tabs_found > 0) {
+                    /* EOF does not advance tok->cur, and tok_backup() ignores it */
+                    tok_backup(tok, next_token);
+                    tok->cur -= spaces_and_tabs_found - 1;
+                }
             }
 
             int current_token3 = _PyToken_ThreeChars(c, c2, c3);

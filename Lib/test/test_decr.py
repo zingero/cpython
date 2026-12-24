@@ -30,6 +30,15 @@ class DecrementTest(unittest.TestCase):
         self.assertEqual(x--x, 4)
         self.assertEqual(--x, 2)
 
+    def test_trailing_whitespace_and_end_of_input(self):
+        import codeop
+        for source in ('x--', 'x-- ', 'x--\t ', 'x-- \n'):
+            with self.subTest(source=source):
+                namespace = {'x': 2}
+                exec(compile(source, '<test>', 'exec'), namespace)
+                self.assertEqual(namespace['x'], 1)
+                self.assertIsNotNone(codeop.compile_command(source))
+
 
 if __name__ == '__main__':
     unittest.main()
